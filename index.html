@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revolution VPN</title>
+<meta name="description" content="Revolution VPN para Android y Android TV: importa tu suscripción, prueba todos los servidores y usa el que de verdad abre tus apps.">
+<meta name="theme-color" content="#02040a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02040a; --panel:rgba(10,18,36,.62); --line:rgba(80,220,255,.18);
+  --cyan:#22e5ff; --mag:#ff2bd6; --lime:#4dff9a; --amber:#ffb547; --txt:#e8f6ff; --dim:#8aa3b8;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-serif;font-size:18px;line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(80px);opacity:.55;
+  background:radial-gradient(40% 35% at 20% 25%,rgba(255,43,214,.35),transparent 70%),
+             radial-gradient(35% 30% at 80% 20%,rgba(34,229,255,.30),transparent 70%),
+             radial-gradient(30% 25% at 60% 80%,rgba(77,255,154,.12),transparent 70%);
+  animation:aur 18s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate3d(4%,-3%,0) rotate(8deg) scale(1.08)}}
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+main{position:relative;z-index:2}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+/* ---------- intro ---------- */
+#boot{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .8s,visibility .8s}
+#boot.done{opacity:0;visibility:hidden}
+#boot .bt{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:13px;letter-spacing:.25em;margin-top:22px;text-align:center;min-height:1.5em}
+#boot .bar{width:220px;height:3px;background:rgba(34,229,255,.12);border-radius:3px;margin:14px auto 0;overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mag),var(--cyan));box-shadow:0 0 12px var(--cyan);animation:load 1.8s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes load{to{width:100%}}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(2,4,10,.55);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;gap:10px;align-items:center;font-family:Orbitron;font-weight:900;letter-spacing:.18em;font-size:15px;text-decoration:none}
+.logo svg{width:30px;height:30px}
+nav ul{display:flex;gap:26px;list-style:none;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
+nav ul a{text-decoration:none;color:var(--dim);transition:color .2s}
+nav ul a:hover{color:var(--cyan)}
+@media(max-width:720px){nav ul{display:none}}
+
+/* ---------- hero ---------- */
+.hero{min-height:calc(100vh - 64px);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px;padding:40px 0 60px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;text-align:center;padding-top:30px}}
+.tag{display:inline-flex;gap:8px;align-items:center;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.2em;color:var(--lime);
+  border:1px solid rgba(77,255,154,.35);padding:6px 12px;border-radius:30px;background:rgba(77,255,154,.06)}
+.tag b{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+h1{font-family:Orbitron;font-weight:900;font-size:clamp(44px,8vw,96px);line-height:.95;letter-spacing:.04em;margin:22px 0 18px;position:relative}
+h1 .l1{display:block;background:linear-gradient(90deg,#fff,var(--cyan) 60%,var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 24px rgba(34,229,255,.35))}
+h1 .l2{display:block;font-size:.62em;letter-spacing:.35em;color:transparent;-webkit-text-stroke:1.5px var(--mag);filter:drop-shadow(0 0 14px rgba(255,43,214,.6))}
+.glitch{position:relative}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;background:inherit;-webkit-background-clip:text;background-clip:text}
+.glitch::before{text-shadow:-2px 0 var(--mag);clip-path:inset(0 0 60% 0);animation:g1 3.2s infinite steps(1)}
+.glitch::after{text-shadow:2px 0 var(--cyan);clip-path:inset(55% 0 0 0);animation:g2 2.7s infinite steps(1)}
+@keyframes g1{0%,92%,100%{transform:none}93%{transform:translate(-4px,-2px)}96%{transform:translate(3px,1px)}}
+@keyframes g2{0%,88%,100%{transform:none}89%{transform:translate(4px,2px)}94%{transform:translate(-3px,0)}}
+.lead{font-size:clamp(18px,2.2vw,22px);color:var(--dim);max-width:560px}
+@media(max-width:900px){.lead{margin:0 auto}}
+.lead em{color:var(--txt);font-style:normal}
+.typed{font-family:'JetBrains Mono';color:var(--cyan);font-size:15px;margin-top:18px;min-height:1.6em}
+.typed::after{content:'▍';animation:blink 1s infinite;margin-left:2px}
+.cta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+@media(max-width:900px){.cta{justify-content:center}}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:14px;text-decoration:none;
+  font-family:Orbitron;font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;border:1.5px solid var(--cyan);color:var(--cyan);
+  background:linear-gradient(90deg,rgba(34,229,255,.16),rgba(255,43,214,.12));transition:transform .2s,box-shadow .3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(34,229,255,.45),inset 0 0 20px rgba(34,229,255,.15)}
+.btn.alt{border-color:var(--mag);color:var(--mag);background:linear-gradient(90deg,rgba(255,43,214,.14),rgba(34,229,255,.06))}
+.btn.alt:hover{box-shadow:0 0 30px rgba(255,43,214,.45)}
+.btn::before{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 3.5s infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+
+/* reactor */
+.reactor{position:relative;width:min(460px,86vw);aspect-ratio:1;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reactor svg{width:100%;height:100%;overflow:visible}
+.spin{transform-origin:250px 250px;animation:rot linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.rev{animation-direction:reverse}
+.core-pulse{transform-origin:250px 250px;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.85}}
+.state{font-family:Orbitron;font-weight:700;fill:#fff;letter-spacing:4px}
+.reactor:hover .spin{animation-duration:4s!important}
+.reactor .hint{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-family:'JetBrains Mono';font-size:11px;color:var(--dim);letter-spacing:.2em}
+
+/* ticker */
+.ticker{border-block:1px solid var(--line);background:rgba(2,6,16,.6);overflow:hidden;white-space:nowrap;padding:14px 0}
+.ticker div{display:inline-block;animation:tick 30s linear infinite;font-family:Orbitron;font-weight:700;font-size:14px;letter-spacing:.3em;color:var(--dim)}
+.ticker span{margin:0 26px}
+.ticker span:nth-child(3n+1){color:var(--cyan)}
+.ticker span:nth-child(3n+2){color:var(--mag)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:110px 0}
+.kicker{font-family:'JetBrains Mono';color:var(--mag);letter-spacing:.3em;font-size:12px;text-transform:uppercase}
+h2{font-family:Orbitron;font-weight:900;font-size:clamp(30px,5vw,54px);letter-spacing:.04em;margin:10px 0 14px;line-height:1.05}
+h2 .hl{color:var(--cyan);text-shadow:0 0 22px rgba(34,229,255,.5)}
+.sub{color:var(--dim);max-width:640px;font-size:19px}
+.center{text-align:center}.center .sub{margin:0 auto}
+
+.reveal{opacity:0;transform:translateY(40px) scale(.98);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.on{opacity:1;transform:none}
+
+/* download cards */
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px;perspective:1400px}
+@media(max-width:900px){.dl{grid-template-columns:1fr}}
+.card{position:relative;border-radius:26px;padding:30px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);
+  transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .4s;overflow:hidden}
+.card::before{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a,0deg),var(--cyan),var(--mag),var(--lime),var(--cyan));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.0;transition:opacity .4s;animation:cone 4s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes cone{to{--a:360deg}}
+.card:hover::before{opacity:1}
+.card:hover{box-shadow:0 30px 80px -20px rgba(34,229,255,.35)}
+.card .glow{position:absolute;width:420px;height:420px;border-radius:50%;pointer-events:none;left:var(--mx,50%);top:var(--my,50%);transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(34,229,255,.16),transparent 60%);opacity:0;transition:opacity .3s}
+.card:hover .glow{opacity:1}
+.card.tv .glow{background:radial-gradient(circle,rgba(255,43,214,.18),transparent 60%)}
+.card h3{font-family:Orbitron;font-size:26px;letter-spacing:.06em;margin-top:22px;transform:translateZ(40px)}
+.card p{color:var(--dim);margin:6px 0 18px;transform:translateZ(30px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;transform:translateZ(30px)}
+.chip{font-family:'JetBrains Mono';font-size:11px;padding:5px 10px;border-radius:20px;border:1px solid var(--line);color:var(--dim)}
+.chip.on{border-color:rgba(77,255,154,.5);color:var(--lime)}
+.chip.off{border-color:rgba(255,80,110,.35);color:#ff7a92;text-decoration:line-through}
+.dbtn{transform:translateZ(50px);width:100%;justify-content:center;font-size:15px;padding:20px}
+.meta{display:flex;justify-content:space-between;font-family:'JetBrains Mono';font-size:12px;color:var(--dim);margin-top:14px}
+
+/* device mockups */
+.stage{height:300px;display:grid;place-items:center;transform:translateZ(60px)}
+.phone{width:150px;height:296px;border-radius:30px;border:3px solid #26324a;background:#050913;position:relative;padding:12px 10px;
+  box-shadow:0 0 0 2px #0b1222,0 30px 60px -10px rgba(34,229,255,.4);animation:float 6s ease-in-out infinite}
+.phone::before{content:'';position:absolute;top:7px;left:50%;width:44px;height:6px;border-radius:6px;background:#141c2e;transform:translateX(-50%)}
+@keyframes float{50%{transform:translateY(-12px) rotate(-1.5deg)}}
+.scr{height:100%;border-radius:20px;background:linear-gradient(180deg,#0b0820,#03101a);overflow:hidden;padding:16px 9px 9px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.mini-r{width:92px;height:92px}
+.mini-t{font-family:Orbitron;font-size:7px;letter-spacing:.2em;color:var(--txt)}
+.lights{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+.lt{border:1px solid var(--line);border-radius:7px;padding:4px 5px;font-size:8px;font-weight:700;display:flex;gap:4px;align-items:center;color:var(--txt)}
+.lt i{width:6px;height:6px;border-radius:50%;background:#56657a;flex:none;transition:background .3s,box-shadow .3s}
+.lt.ok{border-color:rgba(77,255,154,.5)}
+.lt.ok i{background:var(--lime);box-shadow:0 0 6px var(--lime)}
+.tvset{width:330px;max-width:100%;animation:float 7s ease-in-out infinite}
+.tvscr{aspect-ratio:16/9;border-radius:10px;border:3px solid #26324a;background:linear-gradient(160deg,#160a26,#03121c);padding:12px;position:relative;overflow:hidden;
+  box-shadow:0 30px 70px -10px rgba(255,43,214,.45)}
+.tvstand{width:90px;height:10px;margin:0 auto;background:#1a2336;border-radius:0 0 8px 8px}
+.tvrow{display:flex;gap:7px;margin-top:8px}
+.tile{flex:1;height:44px;border-radius:7px;display:grid;place-items:center;font-size:8px;font-weight:800;letter-spacing:.04em;color:#fff;transition:transform .3s,box-shadow .3s;outline:2px solid transparent}
+.tile.foc{transform:scale(1.12);outline-color:#fff;box-shadow:0 0 16px rgba(255,255,255,.4)}
+.tvtitle{font-family:Orbitron;font-size:9px;letter-spacing:.2em;color:#fff}
+.tvsub{font-family:'JetBrains Mono';font-size:7px;color:var(--lime)}
+.tvlights{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:9px}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px}
+@media(max-width:900px){.feat{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.feat{grid-template-columns:1fr}}
+.f{position:relative;padding:26px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:transform .3s,border-color .3s}
+.f:hover{transform:translateY(-6px);border-color:rgba(34,229,255,.5)}
+.f::after{content:'';position:absolute;inset:auto -40% -60% auto;width:200px;height:200px;background:radial-gradient(circle,rgba(255,43,214,.18),transparent 65%);transition:transform .5s}
+.f:hover::after{transform:translate(-30px,-30px) scale(1.3)}
+.f .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,rgba(34,229,255,.2),rgba(255,43,214,.15));border:1px solid var(--line)}
+.f h4{font-family:Orbitron;font-size:16px;letter-spacing:.06em;margin:16px 0 6px}
+.f p{color:var(--dim);font-size:16px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px;counter-reset:s;position:relative}
+@media(max-width:900px){.steps{grid-template-columns:1fr}}
+.st{padding:28px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);position:relative}
+.st::before{counter-increment:s;content:'0' counter(s);font-family:Orbitron;font-weight:900;font-size:54px;line-height:1;
+  background:linear-gradient(180deg,var(--cyan),transparent);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:10px}
+.st h4{font-family:Orbitron;font-size:17px;letter-spacing:.05em;margin-bottom:6px}
+.st p{color:var(--dim);font-size:16px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:50px}
+@media(max-width:720px){.stats{grid-template-columns:1fr 1fr}}
+.stat{text-align:center;padding:22px 10px;border-radius:var(--r);border:1px solid var(--line);background:rgba(2,8,20,.5)}
+.stat b{display:block;font-family:Orbitron;font-size:clamp(34px,5vw,48px);color:var(--cyan);text-shadow:0 0 20px rgba(34,229,255,.5)}
+.stat span{color:var(--dim);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+
+/* install */
+.inst{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:50px}
+@media(max-width:900px){.inst{grid-template-columns:1fr}}
+.inst .f ol{margin:12px 0 0 20px;color:var(--dim)}
+.inst .f li{margin:6px 0}
+code{font-family:'JetBrains Mono';font-size:.86em;color:var(--lime);background:rgba(77,255,154,.08);padding:2px 7px;border-radius:6px;word-break:break-all}
+
+footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--dim);font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:var(--cyan)}
+
+#trail{position:fixed;inset:0;z-index:3;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="boot">
+  <div>
+    <svg width="120" height="120" viewBox="0 0 500 500" aria-hidden="true">
+      <circle cx="250" cy="250" r="200" fill="none" stroke="#22e5ff" stroke-width="10" stroke-dasharray="320 940" class="spin" style="animation-duration:1.1s"/>
+      <circle cx="250" cy="250" r="150" fill="none" stroke="#ff2bd6" stroke-width="8" stroke-dasharray="200 740" class="spin rev" style="animation-duration:.8s"/>
+      <circle cx="250" cy="250" r="60" fill="#22e5ff" class="core-pulse" style="filter:drop-shadow(0 0 30px #22e5ff)"/>
+    </svg>
+    <div class="bt" id="bootTxt">INICIANDO REACTOR</div>
+    <div class="bar"><i></i></div>
+  </div>
+</div>
+
+<canvas id="bg"></canvas>
+<div class="aurora"></div>
+<div class="scan"></div>
+<canvas id="trail"></canvas>
+
+<main>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#lg)" stroke-width="9"/><circle cx="50" cy="50" r="18" fill="#22e5ff"/><defs><linearGradient id="lg"><stop offset="0" stop-color="#ff2bd6"/><stop offset="1" stop-color="#22e5ff"/></linearGradient></defs></svg>REVOLUTION</a>
+    <ul><li><a href="#descargas">Descargas</a></li><li><a href="#funciones">Funciones</a></li><li><a href="#como">Cómo funciona</a></li><li><a href="#instalar">Instalar</a></li></ul>
+  </div>
+</nav>
+
+<div class="wrap" id="top">
+  <header class="hero">
+    <div>
+      <span class="tag"><b></b>VERSIÓN 4.8.0 · ANDROID Y ANDROID TV</span>
+      <h1><span class="l1 glitch" data-t="REVOLUTION">REVOLUTION</span><span class="l2">VPN</span></h1>
+      <p class="lead">Importa tu suscripción, <em>prueba todos los servidores en segundos</em> y conéctate al que de verdad abre tus apps. Si falla, cambia solo.</p>
+      <div class="typed" id="typed"></div>
+      <div class="cta">
+        <a class="btn" href="#descargas">⚡ Descargar gratis</a>
+        <a class="btn alt" href="#funciones">Ver funciones</a>
+      </div>
+    </div>
+    <div class="reactor" id="reactor" role="button" tabindex="0" aria-label="Encender o apagar el reactor">
+      <svg viewBox="0 0 500 500">
+        <defs>
+          <radialGradient id="cg"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#22e5ff"/><stop offset="1" stop-color="#22e5ff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ff2bd6"/><stop offset="1" stop-color="#22e5ff"/></linearGradient>
+          <filter id="gl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g filter="url(#gl)">
+          <circle cx="250" cy="250" r="230" fill="none" stroke="url(#rg)" stroke-width="5" stroke-dasharray="260 120 60 120" class="spin" style="animation-duration:22s" id="r1"/>
+          <circle cx="250" cy="250" r="205" fill="none" stroke="#22e5ff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="2 9" class="spin rev" style="animation-duration:40s"/>
+          <circle cx="250" cy="250" r="180" fill="none" stroke="#ff2bd6" stroke-width="3" stroke-dasharray="140 60" class="spin rev" style="animation-duration:14s" id="r2"/>
+          <g class="spin" style="animation-duration:9s"><circle cx="250" cy="95" r="9" fill="#4dff9a"/><circle cx="250" cy="95" r="18" fill="none" stroke="#4dff9a" stroke-opacity=".5"/></g>
+          <g class="spin rev" style="animation-duration:12s"><circle cx="405" cy="250" r="7" fill="#22e5ff"/></g>
+          <circle cx="250" cy="250" r="140" fill="none" stroke="#22e5ff" stroke-opacity=".25" stroke-width="1" stroke-dasharray="1 6"/>
+          <path id="blob" d="" fill="rgba(2,6,16,.85)" stroke="#22e5ff" stroke-width="4"/>
+          <circle cx="250" cy="250" r="78" fill="url(#cg)" opacity=".25" class="core-pulse" id="core"/>
+          <path id="arc1" d="" fill="none" stroke="#4dff9a" stroke-width="2.5"/>
+          <path id="arc2" d="" fill="none" stroke="#22e5ff" stroke-width="2"/>
+        </g>
+        <text x="250" y="258" text-anchor="middle" class="state" font-size="34" id="stateT">ONLINE</text>
+        <text x="250" y="284" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#22e5ff" letter-spacing="3" id="stateS">TOCA PARA DESCONECTAR</text>
+      </svg>
+      <div class="hint">⟵ tócalo ⟶</div>
+    </div>
+  </header>
+</div>
+
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+<section id="descargas">
+  <div class="wrap center">
+    <div class="kicker reveal">// elige tu versión</div>
+    <h2 class="reveal">Dos versiones, <span class="hl">un solo reactor</span></h2>
+    <p class="sub reveal">Una para tu teléfono y otra pensada para la tele: se maneja con el mando y comprueba las apps que tienes en el TV.</p>
+    <div class="dl">
+      <article class="card phone-card reveal" data-tilt>
+        <div class="glow"></div>
+        <div class="stage">
+          <div class="phone"><div class="scr">
+            <svg class="mini-r" viewBox="0 0 500 500"><circle cx="250" cy="250" r="220" fill="none" stroke="url(#rg)" stroke-width="16" stroke-dasharray="300 200" class="spin" style="animation-duration:6s"/><circle cx="250" cy="250" r="160" fill="none" stroke="#ff2bd6" stroke-width="10" stroke-dasharray="120 80" class="spin rev" style="animation-duration:4s"/><circle cx="250" cy="250" r="90" fill="#03101a" stroke="#22e5ff" stroke-width="10"/><text x="250" y="268" text-anchor="middle" font-family="Orbitron" font-size="52" fill="#fff" font-weight="700">ON</text></svg>
+            <div class="mini-t">⚡ AUTOMÁTICO</div>
+            <div class="lights" id="phoneLights"></div>
+          </div></div>
+        </div>
+        <h3>📱 Teléfono Android</h3>
+        <p>La versión completa para el móvil.</p>
+        <div class="chips">
+          <span class="chip on">Modo juego</span><span class="chip on">VPN por app</span><span class="chip on">Apps rusas aparte</span><span class="chip on">WhatsApp · YouTube · Telegram…</span>
+        </div>
+        <a class="btn dbtn" href="https://github.com/Macc961112/revolution-vpn/releases/latest/download/RevolutionVPN-telefono.apk" download>⬇ Descargar para teléfono</a>
+        <div class="meta"><span>APK · 35 MB</span><span>Android 8+ · 64 bits</span></div>
+      </article>
+
+      <article class="card tv reveal" data-tilt>
+        <div class="glow"></div>
+        <div class="stage">
+          <div class="tvset"><div class="tvscr">
+            <div class="tvtitle">REVOLUTION VPN</div>
+            <div class="tvsub">● ONLINE · AUTOMÁTICO</div>
+            <div class="tvrow" id="tvRow">
+              <div class="tile" style="background:linear-gradient(135deg,#d7261e,#f59e0b)">MAGIS TV</div>
+              <div class="tile" style="background:#0b1324;border:1px solid #22e5ff">⚛ REVO</div>
+              <div class="tile" style="background:#f2f2f2;color:#e00">▶ YouTube</div>
+              <div class="tile" style="background:#9146ff">twitch</div>
+            </div>
+            <div class="tvlights" id="tvLights"></div>
+          </div><div class="tvstand"></div></div>
+        </div>
+        <h3>📺 Android TV</h3>
+        <p>Para tu tele o TV Stick: se maneja con el mando y comprueba las apps de tu TV.</p>
+        <div class="chips">
+          <span class="chip on">Mando a distancia</span><span class="chip on">Magis TV · YouTube · Netflix…</span><span class="chip on">32 y 64 bits</span><span class="chip off">Modo juego</span><span class="chip off">VPN por app</span>
+        </div>
+        <a class="btn alt dbtn" href="https://github.com/Macc961112/revolution-vpn/releases/latest/download/RevolutionVPN-tv.apk" download>⬇ Descargar para TV</a>
+        <div class="meta"><span>APK · 69 MB</span><span>Android TV 8+</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="funciones" style="padding-top:40px">
+  <div class="wrap">
+    <div class="center">
+      <div class="kicker reveal">// lo que hace</div>
+      <h2 class="reveal">Todo <span class="hl">automático</span></h2>
+      <p class="sub reveal">Pegas tu enlace y la app se encarga del resto.</p>
+    </div>
+    <div class="feat">
+      <div class="f reveal"><div class="ic">🔗</div><h4>Cualquier suscripción</h4><p>Enlaces de Incy, Happ, v2RayTun o Hiddify, <code>vpn://</code> de Amnezia, archivos .conf de WireGuard y enlaces sueltos.</p></div>
+      <div class="f reveal"><div class="ic">⚡</div><h4>Prueba todos los servidores</h4><p>Comprueba en cada servidor si responde y si abre tus apps de verdad, no solo si da ping.</p></div>
+      <div class="f reveal"><div class="ic">🧠</div><h4>Modo Automático</h4><p>Usa el que abre más apps; si deja de funcionar, cambia solo a otro sin cortar.</p></div>
+      <div class="f reveal"><div class="ic">🗂️</div><h4>Suscripciones por pestañas</h4><p>Cada proveedor en su pestaña, con sus GB y la fecha en que caduca.</p></div>
+      <div class="f reveal"><div class="ic">🇷🇺</div><h4>Apps rusas aparte</h4><p>Bancos, Yandex, VK u Ozon salen sin VPN y siguen funcionando normal.</p></div>
+      <div class="f reveal"><div class="ic">📺</div><h4>Hecha también para TV</h4><p>Se maneja con el mando, aparece en el inicio del TV y prueba Magis TV, YouTube, Twitch o Netflix.</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat reveal"><b data-count="11">0</b><span>protocolos</span></div>
+      <div class="stat reveal"><b data-count="2">0</b><span>versiones</span></div>
+      <div class="stat reveal"><b data-count="6">0</b><span>apps por servidor</span></div>
+      <div class="stat reveal"><b data-count="0" data-text="0 €">0</b><span>precio</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="wrap">
+    <div class="center">
+      <div class="kicker reveal">// en tres pasos</div>
+      <h2 class="reveal">Cómo <span class="hl">funciona</span></h2>
+    </div>
+    <div class="steps">
+      <div class="st reveal"><h4>Importa</h4><p>Pega el enlace de tu proveedor en «Servidores» o elige un archivo. Se guardan todos sus servidores.</p></div>
+      <div class="st reveal"><h4>Prueba</h4><p>Pulsa «Probar todos los servidores»: ves cuáles abren cada app y con qué ping.</p></div>
+      <div class="st reveal"><h4>Conecta</h4><p>Toca el reactor. En Automático siempre vas por el mejor, y si falla cambia solo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="instalar" style="padding-top:40px">
+  <div class="wrap">
+    <div class="center">
+      <div class="kicker reveal">// instalación</div>
+      <h2 class="reveal">Instálala en <span class="hl">1 minuto</span></h2>
+    </div>
+    <div class="inst">
+      <div class="f reveal"><div class="ic">📱</div><h4>En el teléfono</h4>
+        <ol><li>Toca <b>Descargar para teléfono</b>.</li><li>Abre el archivo y permite «instalar apps desconocidas» si te lo pide.</li><li>Abre Revolution VPN, ve a <b>Servidores</b> y pega tu enlace.</li></ol></div>
+      <div class="f reveal"><div class="ic">📺</div><h4>En el TV</h4>
+        <ol><li>Instala <b>Downloader</b> desde Google Play en tu TV.</li><li>Escribe esta dirección: <code>macc961112.github.io/revolution-vpn/tv</code></li><li>Instala, abre Revolution VPN e importa tu enlace en <b>Servidores</b>.</li></ol></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b style="font-family:Orbitron;letter-spacing:.15em;color:var(--txt)">REVOLUTION VPN</b><br>Hecha para que tus apps funcionen.</div>
+    <div>Motor VPN: <a href="https://github.com/shtorm-7/sing-box-extended" rel="noopener">sing-box-extended</a> (GPL-3.0, sin modificar, código fuente en su repositorio)<br>Túnel: <a href="https://github.com/heiher/hev-socks5-tunnel" rel="noopener">hev-socks5-tunnel</a> (MIT)</div>
+  </div>
+</footer>
+</main>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// intro
+const bootLines = ['INICIANDO REACTOR', 'CARGANDO SING-BOX', 'PROBANDO SERVIDORES', 'ONLINE'];
+let bi = 0;
+const bootT = setInterval(() => { document.getElementById('bootTxt').textContent = bootLines[Math.min(++bi, 3)]; }, 450);
+addEventListener('load', () => setTimeout(() => { clearInterval(bootT); document.getElementById('boot').classList.add('done'); }, reduce ? 0 : 1900));
+
+// fondo: rejilla synthwave en movimiento + estrellas
+(() => {
+  const c = document.getElementById('bg'), x = c.getContext('2d');
+  let w, h, stars = [];
+  const size = () => {
+    w = c.width = innerWidth * devicePixelRatio; h = c.height = innerHeight * devicePixelRatio;
+    stars = Array.from({length: 140}, () => ({x: Math.random() * w, y: Math.random() * h * .6, r: Math.random() * 1.6 + .3, t: Math.random() * 6}));
+  };
+  size(); addEventListener('resize', size);
+  let t = 0;
+  const draw = () => {
+    t += 1;
+    x.clearRect(0, 0, w, h);
+    for (const s of stars) {
+      const a = .35 + .35 * Math.sin(t / 40 + s.t);
+      x.fillStyle = `rgba(${s.t > 3 ? '255,43,214' : '34,229,255'},${a})`;
+      x.beginPath(); x.arc(s.x, s.y, s.r * devicePixelRatio, 0, 7); x.fill();
+    }
+    const hz = h * .62, cx = w / 2;
+    const g = x.createLinearGradient(0, hz, 0, h);
+    g.addColorStop(0, 'rgba(255,43,214,.0)'); g.addColorStop(1, 'rgba(255,43,214,.12)');
+    x.fillStyle = g; x.fillRect(0, hz, w, h - hz);
+    x.lineWidth = 1 * devicePixelRatio;
+    for (let i = -24; i <= 24; i++) {
+      x.strokeStyle = `rgba(34,229,255,${.28 - Math.abs(i) * .008})`;
+      x.beginPath(); x.moveTo(cx + i * 6 * devicePixelRatio, hz); x.lineTo(cx + i * w * .09, h); x.stroke();
+    }
+    const off = (t * 1.2) % 40;
+    for (let k = 0; k < 18; k++) {
+      const p = ((k * 40 + off) / 720); const y = hz + Math.pow(p, 2.2) * (h - hz) * 1.0;
+      if (y > h) continue;
+      x.strokeStyle = `rgba(34,229,255,${Math.min(.45, p * .7)})`;
+      x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke();
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  draw();
+})();
+
+// estela del cursor
+(() => {
+  if (reduce || matchMedia('(pointer:coarse)').matches) return;
+  const c = document.getElementById('trail'), x = c.getContext('2d'), pts = [];
+  const size = () => { c.width = innerWidth; c.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  addEventListener('pointermove', e => pts.push({x: e.clientX, y: e.clientY, l: 1}));
+  (function f() {
+    x.clearRect(0, 0, c.width, c.height);
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const p = pts[i]; p.l -= .04;
+      if (p.l <= 0) { pts.splice(i, 1); continue; }
+      x.fillStyle = `rgba(${i % 2 ? '34,229,255' : '255,43,214'},${p.l * .5})`;
+      x.beginPath(); x.arc(p.x, p.y, 5 * p.l, 0, 7); x.fill();
+    }
+    requestAnimationFrame(f);
+  })();
+})();
+
+// reactor: forma viva, rayos y encender/apagar
+(() => {
+  const blob = document.getElementById('blob'), a1 = document.getElementById('arc1'), a2 = document.getElementById('arc2');
+  let on = true, t = 0;
+  const shape = () => {
+    let d = '';
+    for (let i = 0; i <= 64; i++) {
+      const an = i / 64 * Math.PI * 2;
+      const r = 112 + 7 * Math.sin(an * 5 + t / 18) + 4 * Math.sin(an * 3 - t / 11) + (on ? 0 : 3 * Math.sin(an * 9 + t / 5));
+      d += (i ? 'L' : 'M') + (250 + r * Math.cos(an)).toFixed(1) + ' ' + (250 + r * Math.sin(an)).toFixed(1);
+    }
+    blob.setAttribute('d', d + 'Z');
+    const bolt = (ang) => {
+      let s = '', r0 = 120, r1 = 178;
+      for (let k = 0; k <= 6; k++) {
+        const r = r0 + (r1 - r0) * k / 6, j = (Math.random() - .5) * 0.12;
+        s += (k ? 'L' : 'M') + (250 + r * Math.cos(ang + j)).toFixed(1) + ' ' + (250 + r * Math.sin(ang + j)).toFixed(1);
+      }
+      return s;
+    };
+    if (t % 6 === 0) { a1.setAttribute('d', on ? bolt(-1.2 + Math.sin(t / 50)) : ''); a2.setAttribute('d', on ? bolt(2 + Math.cos(t / 40)) : ''); }
+    t++;
+    if (!reduce) requestAnimationFrame(shape);
+  };
+  shape();
+  const r = document.getElementById('reactor');
+  const toggle = () => {
+    on = !on;
+    const col = on ? '#22e5ff' : '#ff3b6b';
+    blob.setAttribute('stroke', col);
+    document.getElementById('core').style.opacity = on ? .25 : .08;
+    document.getElementById('stateT').textContent = on ? 'ONLINE' : 'OFFLINE';
+    document.getElementById('stateS').textContent = on ? 'TOCA PARA DESCONECTAR' : 'TOCA PARA CONECTAR';
+    document.getElementById('stateS').setAttribute('fill', col);
+    r.querySelectorAll('.spin').forEach(s => s.style.animationPlayState = on ? 'running' : 'paused');
+  };
+  r.addEventListener('click', toggle);
+  r.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle()));
+})();
+
+// texto que se escribe solo
+(() => {
+  const lines = ['> importando suscripción… 113 servidores', '> probando WhatsApp, YouTube, Telegram…', '> mejor servidor: 🇩🇪 Alemania · 81 ms', '> VPN conectada · todas las apps abren ✓'];
+  const el = document.getElementById('typed');
+  let li = 0, ci = 0, del = false;
+  (function step() {
+    const s = lines[li];
+    el.textContent = s.slice(0, ci);
+    if (!del && ci < s.length) ci++;
+    else if (!del) { del = true; return setTimeout(step, 1600); }
+    else if (ci > 0) ci -= 2;
+    else { del = false; li = (li + 1) % lines.length; }
+    setTimeout(step, del ? 18 : 42);
+  })();
+})();
+
+// cinta de protocolos
+document.getElementById('tick').innerHTML = (['VLESS', 'REALITY', 'VMESS', 'TROJAN', 'HYSTERIA2', 'TUIC', 'SHADOWSOCKS', 'WIREGUARD', 'AMNEZIAWG', 'ANYTLS', 'SOCKS', 'XHTTP'].map(p => `<span>${p}</span>`).join('')).repeat(2);
+
+// luces de apps en las maquetas: se van poniendo en verde una a una
+const lightsDemo = (id, names) => {
+  const box = document.getElementById(id);
+  box.innerHTML = names.map(n => `<div class="lt"><i></i>${n}</div>`).join('');
+  const items = [...box.children];
+  let k = 0;
+  setInterval(() => {
+    if (k === items.length) { items.forEach(i => i.classList.remove('ok')); k = 0; return; }
+    items[k++].classList.add('ok');
+  }, 650);
+};
+lightsDemo('phoneLights', ['WhatsApp', 'YouTube', 'Instagram', 'Telegram', 'Discord', 'ChatGPT']);
+lightsDemo('tvLights', ['Magis', 'YouTube', 'Music', 'Twitch', 'Netflix']);
+
+// foco del mando moviendose por la fila del TV
+(() => {
+  const tiles = [...document.querySelectorAll('#tvRow .tile')];
+  let f = 0;
+  setInterval(() => { tiles.forEach(t => t.classList.remove('foc')); tiles[f = (f + 1) % tiles.length].classList.add('foc'); }, 1100);
+})();
+
+// aparecer al hacer scroll + contadores
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('on');
+  e.target.querySelectorAll('[data-count]').forEach(b => {
+    const end = +b.dataset.count, txt = b.dataset.text; let n = 0;
+    const it = setInterval(() => { n++; b.textContent = n >= end ? (txt || end) : n; if (n >= end) clearInterval(it); }, 90);
+    if (!end) b.textContent = txt || 0;
+  });
+  io.unobserve(e.target);
+}), {threshold: .15});
+document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 110 + 'ms'; io.observe(el); });
+
+// tarjetas con inclinacion 3D y brillo que sigue al dedo/raton
+document.querySelectorAll('[data-tilt]').forEach(card => {
+  card.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    card.style.setProperty('--mx', px * 100 + '%'); card.style.setProperty('--my', py * 100 + '%');
+    if (!reduce && e.pointerType === 'mouse') card.style.transform = `rotateY(${(px - .5) * 14}deg) rotateX(${(.5 - py) * 12}deg) translateZ(0)`;
+  });
+  card.addEventListener('pointerleave', () => card.style.transform = '');
+});
+
+// onda al tocar un boton
+document.querySelectorAll('.btn').forEach(b => b.addEventListener('pointerdown', e => {
+  const r = b.getBoundingClientRect(), s = document.createElement('span'), d = Math.max(r.width, r.height);
+  s.className = 'ripple'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(s); setTimeout(() => s.remove(), 700);
+}));
+</script>
+</body>
+</html>
