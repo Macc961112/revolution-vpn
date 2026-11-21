@@ -116,7 +116,8 @@ h2 .hl{color:var(--cyan);text-shadow:0 0 22px rgba(34,229,255,.5)}
 .reveal.on{opacity:1;transform:none}
 
 /* download cards */
-.dl{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px;perspective:1400px}
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px;perspective:1400px}
+@media(max-width:1100px){.dl{grid-template-columns:1fr 1fr}.dl .card.pc{grid-column:1/-1}}
 @media(max-width:900px){.dl{grid-template-columns:1fr}}
 .card{position:relative;border-radius:26px;padding:30px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);
   transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .4s;overflow:hidden}
@@ -193,7 +194,7 @@ h2 .hl{color:var(--cyan);text-shadow:0 0 22px rgba(34,229,255,.5)}
 .stat span{color:var(--dim);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
 
 /* install */
-.inst{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:50px}
+.inst{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:50px}
 @media(max-width:900px){.inst{grid-template-columns:1fr}}
 .inst .f ol{margin:12px 0 0 20px;color:var(--dim)}
 .inst .f li{margin:6px 0}
@@ -204,6 +205,23 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 footer a{color:var(--cyan)}
 
 #trail{position:fixed;inset:0;z-index:3;pointer-events:none}
+.card.pc .glow{background:radial-gradient(circle,rgba(77,255,154,.16),transparent 60%)}
+.pcset{width:330px;max-width:100%;animation:float 6.5s ease-in-out infinite}
+.mon{border-radius:10px;border:3px solid #26324a;background:#050913;padding:6px;box-shadow:0 30px 70px -10px rgba(77,255,154,.35)}
+.win{display:flex;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#120a24,#03121c)}
+.wside{width:30%;padding:8px 6px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:6px;color:var(--dim);font-weight:700}
+.wside b{font-family:Orbitron;font-size:7px;letter-spacing:.1em;color:var(--cyan);margin-bottom:4px}
+.wside i{font-style:normal;padding:3px 4px;border-radius:4px}
+.wside i.on{color:var(--cyan);background:rgba(34,229,255,.12);border-left:2px solid var(--cyan)}
+.wmain{flex:1;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pc-r{width:70px;height:70px}
+.papps{width:100%;display:flex;flex-direction:column;gap:3px}
+.pa{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:5px;padding:3px 6px;font-size:7px;font-weight:700;color:var(--txt)}
+.pa em{font-style:normal;font-family:'JetBrains Mono';font-size:6px;padding:1px 5px;border-radius:4px;transition:all .3s;color:#001;background:var(--cyan)}
+.pa em.d{background:var(--amber)}
+.pcstand{width:70px;height:16px;margin:0 auto;background:linear-gradient(#1a2336,#0d1424);clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.pcbtn{border-color:var(--lime);color:var(--lime);background:linear-gradient(90deg,rgba(77,255,154,.14),rgba(34,229,255,.08))}
+.pcbtn:hover{box-shadow:0 0 30px rgba(77,255,154,.45)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -236,7 +254,7 @@ footer a{color:var(--cyan)}
 <div class="wrap" id="top">
   <header class="hero">
     <div>
-      <span class="tag"><b></b>VERSIÓN 4.8.0 · ANDROID Y ANDROID TV</span>
+      <span class="tag"><b></b>VERSIÓN 4.8.0 · ANDROID, TV Y WINDOWS</span>
       <h1><span class="l1 glitch" data-t="REVOLUTION">REVOLUTION</span><span class="l2">VPN</span></h1>
       <p class="lead">Importa tu suscripción, <em>prueba todos los servidores en segundos</em> y conéctate al que de verdad abre tus apps. Si falla, cambia solo.</p>
       <div class="typed" id="typed"></div>
@@ -277,8 +295,8 @@ footer a{color:var(--cyan)}
 <section id="descargas">
   <div class="wrap center">
     <div class="kicker reveal">// elige tu versión</div>
-    <h2 class="reveal">Dos versiones, <span class="hl">un solo reactor</span></h2>
-    <p class="sub reveal">Una para tu teléfono y otra pensada para la tele: se maneja con el mando y comprueba las apps que tienes en el TV.</p>
+    <h2 class="reveal">Tres versiones, <span class="hl">un solo reactor</span></h2>
+    <p class="sub reveal">Para tu teléfono, para la tele (se maneja con el mando) y para el PC, donde eliges qué apps pasan por la VPN.</p>
     <div class="dl">
       <article class="card phone-card reveal" data-tilt>
         <div class="glow"></div>
@@ -321,6 +339,26 @@ footer a{color:var(--cyan)}
         <a class="btn alt dbtn" href="https://github.com/Macc961112/revolution-vpn/releases/latest/download/RevolutionVPN-tv.apk" download>⬇ Descargar para TV</a>
         <div class="meta"><span>APK · 69 MB</span><span>Android TV 8+</span></div>
       </article>
+
+      <article class="card pc reveal" data-tilt>
+        <div class="glow"></div>
+        <div class="stage">
+          <div class="pcset"><div class="mon"><div class="win">
+            <div class="wside"><b>REVOLUTION</b><i class="on">◉ INICIO</i><i>⛨ SERVIDORES</i><i>▦ APPS</i><i>⚙ AJUSTES</i></div>
+            <div class="wmain">
+              <svg class="pc-r" viewBox="0 0 500 500"><circle cx="250" cy="250" r="220" fill="none" stroke="url(#rg)" stroke-width="18" stroke-dasharray="300 200" class="spin" style="animation-duration:7s"/><circle cx="250" cy="250" r="160" fill="none" stroke="#ff2bd6" stroke-width="10" stroke-dasharray="120 80" class="spin rev" style="animation-duration:5s"/><circle cx="250" cy="250" r="95" fill="#03101a" stroke="#22e5ff" stroke-width="12"/><text x="250" y="270" text-anchor="middle" font-family="Orbitron" font-size="56" fill="#fff" font-weight="700">ON</text></svg>
+              <div class="papps" id="pcApps"></div>
+            </div>
+          </div></div><div class="pcstand"></div></div>
+        </div>
+        <h3>🖥️ Windows PC</h3>
+        <p>Todo el PC por la VPN, y tú eliges qué apps van directas.</p>
+        <div class="chips">
+          <span class="chip on">Todo el PC (TUN)</span><span class="chip on">Control por app</span><span class="chip on">Juegos · Discord · Microsoft directos</span><span class="chip on">Red local directa</span>
+        </div>
+        <a class="btn dbtn pcbtn" href="https://github.com/Macc961112/revolution-vpn/releases/latest/download/Revolution-PC-Setup.exe" download>⬇ Descargar para PC</a>
+        <div class="meta"><span>Instalador · 91 MB</span><span>Windows 10/11 · 64 bits</span></div>
+      </article>
     </div>
   </div>
 </section>
@@ -338,11 +376,11 @@ footer a{color:var(--cyan)}
       <div class="f reveal"><div class="ic">🧠</div><h4>Modo Automático</h4><p>Usa el que abre más apps; si deja de funcionar, cambia solo a otro sin cortar.</p></div>
       <div class="f reveal"><div class="ic">🗂️</div><h4>Suscripciones por pestañas</h4><p>Cada proveedor en su pestaña, con sus GB y la fecha en que caduca.</p></div>
       <div class="f reveal"><div class="ic">🇷🇺</div><h4>Apps rusas aparte</h4><p>Bancos, Yandex, VK u Ozon salen sin VPN y siguen funcionando normal.</p></div>
-      <div class="f reveal"><div class="ic">📺</div><h4>Hecha también para TV</h4><p>Se maneja con el mando, aparece en el inicio del TV y prueba Magis TV, YouTube, Twitch o Netflix.</p></div>
+      <div class="f reveal"><div class="ic">🖥️</div><h4>TV y PC</h4><p>En la tele se maneja con el mando; en el PC va todo por la VPN menos lo que elijas: juegos, Discord, Microsoft y tu red local salen directos.</p></div>
     </div>
     <div class="stats">
       <div class="stat reveal"><b data-count="11">0</b><span>protocolos</span></div>
-      <div class="stat reveal"><b data-count="2">0</b><span>versiones</span></div>
+      <div class="stat reveal"><b data-count="3">0</b><span>versiones</span></div>
       <div class="stat reveal"><b data-count="6">0</b><span>apps por servidor</span></div>
       <div class="stat reveal"><b data-count="0" data-text="0 €">0</b><span>precio</span></div>
     </div>
@@ -374,6 +412,8 @@ footer a{color:var(--cyan)}
         <ol><li>Toca <b>Descargar para teléfono</b>.</li><li>Abre el archivo y permite «instalar apps desconocidas» si te lo pide.</li><li>Abre Revolution VPN, ve a <b>Servidores</b> y pega tu enlace.</li></ol></div>
       <div class="f reveal"><div class="ic">📺</div><h4>En el TV</h4>
         <ol><li>Instala <b>Downloader</b> desde Google Play en tu TV.</li><li>Escribe esta dirección: <code>macc961112.github.io/revolution-vpn/tv</code></li><li>Instala, abre Revolution VPN e importa tu enlace en <b>Servidores</b>.</li></ol></div>
+      <div class="f reveal"><div class="ic">🖥️</div><h4>En el PC</h4>
+        <ol><li>Descarga <b>Revolution-PC-Setup.exe</b> (o entra en <code>macc961112.github.io/revolution-vpn/pc</code>).</li><li>Ábrelo y acepta el permiso de administrador: se instala en <code>C:\Revolution</code> y se abre solo.</li><li>Pega tu enlace en <b>Servidores</b>, toca el reactor y elige en <b>Apps</b> qué va directo.</li></ol></div>
     </div>
   </div>
 </section>
@@ -381,7 +421,7 @@ footer a{color:var(--cyan)}
 <footer>
   <div class="wrap">
     <div><b style="font-family:Orbitron;letter-spacing:.15em;color:var(--txt)">REVOLUTION VPN</b><br>Hecha para que tus apps funcionen.</div>
-    <div>Motor VPN: <a href="https://github.com/shtorm-7/sing-box-extended" rel="noopener">sing-box-extended</a> (GPL-3.0, sin modificar, código fuente en su repositorio)<br>Túnel: <a href="https://github.com/heiher/hev-socks5-tunnel" rel="noopener">hev-socks5-tunnel</a> (MIT)</div>
+    <div>Motor VPN: <a href="https://github.com/shtorm-7/sing-box-extended" rel="noopener">sing-box-extended</a> (GPL-3.0, sin modificar, código fuente en su repositorio)<br>Túnel: <a href="https://github.com/heiher/hev-socks5-tunnel" rel="noopener">hev-socks5-tunnel</a> (MIT) · PC: interfaz PyQt6 (GPL-3.0)</div>
   </div>
 </footer>
 </main>
@@ -495,7 +535,7 @@ addEventListener('load', () => setTimeout(() => { clearInterval(bootT); document
 
 // texto que se escribe solo
 (() => {
-  const lines = ['> importando suscripción… 113 servidores', '> probando WhatsApp, YouTube, Telegram…', '> mejor servidor: 🇩🇪 Alemania · 81 ms', '> VPN conectada · todas las apps abren ✓'];
+  const lines = ['> importando suscripción… 113 servidores', '> probando WhatsApp, YouTube, Telegram…', '> mejor servidor: 🇩🇪 Alemania · 81 ms', '> VPN conectada · todas las apps abren ✓', '> PC: Steam, Discord y Windows van directos ✓'];
   const el = document.getElementById('typed');
   let li = 0, ci = 0, del = false;
   (function step() {
@@ -531,6 +571,20 @@ lightsDemo('tvLights', ['Magis', 'YouTube', 'Music', 'Twitch', 'Netflix']);
   const tiles = [...document.querySelectorAll('#tvRow .tile')];
   let f = 0;
   setInterval(() => { tiles.forEach(t => t.classList.remove('foc')); tiles[f = (f + 1) % tiles.length].classList.add('foc'); }, 1100);
+})();
+
+// maqueta del PC: las apps cambian entre VPN y DIRECTO como en la app
+(() => {
+  const apps = [['Chrome', 0], ['Steam', 1], ['Discord', 1], ['Telegram', 0], ['Battle.net', 1]];
+  const box = document.getElementById('pcApps');
+  box.innerHTML = apps.map(([n, d]) => `<div class="pa">${n}<em class="${d ? 'd' : ''}">${d ? 'DIRECTO' : 'VPN'}</em></div>`).join('');
+  const ems = [...box.querySelectorAll('em')];
+  let k = 0;
+  setInterval(() => {
+    const e = ems[k++ % ems.length];
+    e.style.transform = 'scale(1.25)';
+    setTimeout(() => e.style.transform = '', 300);
+  }, 700);
 })();
 
 // aparecer al hacer scroll + contadores
